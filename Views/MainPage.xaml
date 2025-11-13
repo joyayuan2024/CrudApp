@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="CrudApp.Views.MainPage"
+             xmlns:vm="clr-namespace:CrudApp.ViewModels"
+             xmlns:models="clr-namespace:CrudApp.Models"
+            
+             Title="Products">
+
+    <Grid RowDefinitions="Auto,*" Padding="10">
+
+        <!-- Header with Add Button -->
+        <Button Grid.Row="0"
+                Text="Add New"
+                Command="{Binding AddItemCommand}"
+                HorizontalOptions="End"
+                Margin="0,0,0,10"/>
+
+        <!-- Items List -->
+        <RefreshView Grid.Row="1"
+                     IsRefreshing="{Binding IsRefreshing}"
+                     Command="{Binding LoadItemsCommand}">
+
+            <CollectionView ItemsSource="{Binding Items}"
+                           SelectionMode="None">
+
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Padding="50"
+                                        HorizontalOptions="Center"
+                                        VerticalOptions="Center">
+                        <Label Text="No items found"
+                               FontSize="20"
+                               HorizontalTextAlignment="Center"/>
+                        <Label Text="Pull to refresh or add new items"
+                               FontSize="14"
+                               TextColor="Gray"
+                               HorizontalTextAlignment="Center"/>
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Product">
+                        <SwipeView>
+                            <SwipeView.RightItems>
+                                <SwipeItems>
+                                    <SwipeItem Text="Delete"
+                                              BackgroundColor="Red"
+                                              Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteItemCommand}"
+                                              CommandParameter="{Binding .}"/>
+                                </SwipeItems>
+                            </SwipeView.RightItems>
+
+                            <Frame Margin="5" Padding="10" HasShadow="True">
+                                <Frame.GestureRecognizers>
+                                    <TapGestureRecognizer 
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.EditItemCommand}"
+                                        CommandParameter="{Binding .}"/>
+                                </Frame.GestureRecognizers>
+
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Grid.Column="0">
+                                        <Label Text="{Binding Name}" 
+                                               FontSize="18" 
+                                               FontAttributes="Bold"/>
+                                        <Label Text="{Binding Price, StringFormat='${0:F2}'}" 
+                                               FontSize="14"/>
+                                        <Label Text="{Binding Category}" 
+                                               FontSize="12" 
+                                               TextColor="Gray"/>
+                                    </VerticalStackLayout>
+
+                                    <Label Grid.Column="1"
+                                           Text="{Binding Stock, StringFormat='Stock: {0}'}"
+                                           VerticalOptions="Center"
+                                           FontSize="12"/>
+                                </Grid>
+                            </Frame>
+                        </SwipeView>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <!-- Loading Indicator -->
+        <ActivityIndicator Grid.Row="1"
+                          IsRunning="{Binding IsBusy}"
+                          IsVisible="{Binding IsBusy}"
+                          HorizontalOptions="Center"
+                          VerticalOptions="Center"/>
+    </Grid>
+
+</ContentPage>
